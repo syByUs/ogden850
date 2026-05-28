@@ -103,9 +103,9 @@
 - [ ] 4. 检查点二：确保冷启动评估流程完整可用
   - 确保所有测试通过，向用户汇报结果
 
-- [ ] 5. 模块二：首页改造（进度点阵墙 + 黄金18词入口）
+- [-] 5. 模块二：首页改造（进度点阵墙 + 黄金18词入口）
 
-  - [ ] 5.1 实现 ProgressDotMatrix Widget
+  - [x] 5.1 实现 ProgressDotMatrix Widget
     - 新建 `lib/presentation/widgets/progress_dot_matrix.dart`
     - 使用 `CustomPainter` 绘制 25×34 方格矩阵（850 个格子），每格约 10×10px，间距 1px
     - 颜色规则：masteryLevel=0 或无记录 → 灰色（`AppColors.surfaceContainerHighest`）；masteryLevel 1-4 → 绿色（`AppColors.forestGreen`）；masteryLevel=5 → 金色（`AppColors.harvestGold`）
@@ -118,7 +118,7 @@
     - **Validates: Requirements 4.7**
     - 在 `test/widgets/progress_dot_matrix_test.dart` 中编写
 
-  - [ ] 5.3 改造 HomeScreen，集成点阵墙和黄金18词 Banner
+  - [x] 5.3 改造 HomeScreen，集成点阵墙和黄金18词 Banner
     - 修改 `lib/presentation/screens/home_screen.dart`
     - 在词汇列表上方新增两个区域：
       1. **进度点阵墙区域**：显示 `ProgressDotMatrix`，上方显示 "已掌握 X / 850" 统计文字
@@ -127,16 +127,16 @@
     - 使用 `CustomScrollView` + `SliverList` 重构页面布局，支持点阵墙和词汇列表一起滚动
     - _需求：4.1, 4.7, 5.1, 5.2_
 
-  - [ ] 5.4 实现 GoldenWordsScreen
+  - [x] 5.4 实现 GoldenWordsScreen
     - 新建 `lib/presentation/screens/golden_words_screen.dart`
     - 页面顶部：简短说明文案（"18个核心动词，掌握它们就能用小词说大话"）
     - 列表展示全部 18 个黄金词：每条显示单词（大字）、中文释义、词块数量（如 "8 个词块"）
     - 点击某个黄金词跳转至 `WordDetailScreen`
     - _需求：5.3, 5.4, 5.5_
 
-- [ ] 6. 模块三：单词详情页改造
+- [x] 6. 模块三：单词详情页改造
 
-  - [ ] 6.1 改造 WordDetailScreen，新增降维大杀器版块
+  - [x] 6.1 改造 WordDetailScreen，新增降维大杀器版块
     - 修改 `lib/presentation/screens/word_detail_screen.dart`
     - 将英文释义（`en` 字段）的字号降为 `bodyMedium`，颜色改为 `onSurfaceVariant`（降低视觉权重）
     - 在同义词版块之后新增"降维大杀器"版块（条件显示：`word.advancedReplacements.isNotEmpty`）：
@@ -146,7 +146,7 @@
     - 将 `_WordCard` 的 `SingleChildScrollView` 改为 `CustomScrollView` + `SliverList` 布局
     - _需求：6.1, 6.2, 6.3, 6.8_
 
-  - [ ] 6.2 在 WordDetailScreen 新增万能词块实验室版块
+  - [x] 6.2 在 WordDetailScreen 新增万能词块实验室版块
     - 在"降维大杀器"版块之后新增"万能词块实验室"版块（条件显示：`word.isGolden18`）
     - 新建 `lib/presentation/widgets/word_combination_tile.dart`：
       - 显示词块短语（大字，加粗）、中文释义、英文例句、例句中文翻译
@@ -158,9 +158,9 @@
 - [ ] 7. 检查点三：确保所有测试通过，详情页功能正常
   - 确保所有测试通过，向用户汇报结果
 
-- [ ] 8. 模块三：Quiz 新增生存降维题型
+- [-] 8. 模块三：Quiz 新增生存降维题型
 
-  - [ ] 8.1 定义 SurvivalQuizQuestion 模型和预设题库
+  - [-] 8.1 定义 SurvivalQuizQuestion 模型和预设题库
     - 新建 `lib/domain/survival_quiz_data.dart`
     - 定义 `SurvivalQuizQuestion` 类（scenarioCn, options, correctIndex, explanation）
     - 内置至少 10 道预设题目，覆盖酒店、餐厅、交通、海关等场景

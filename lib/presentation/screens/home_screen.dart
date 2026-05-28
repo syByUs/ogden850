@@ -2,20 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app_theme.dart';
+import '../../domain/srs_entry.dart';
 import '../../domain/word.dart';
 import '../../providers/srs_provider.dart';
 import '../../providers/word_providers.dart';
 import '../widgets/category_filter_chip.dart';
+import '../widgets/progress_dot_matrix.dart';
 import '../widgets/word_list_tile.dart';
+import 'golden_words_screen.dart';
 import 'word_detail_screen.dart';
 
-/// 首页 — 词汇浏览
+/// 首页 — 词汇浏览（重塑版）
 ///
 /// 包含：
-/// - 顶部搜索栏（实时过滤）
-/// - 分类筛选 Chip 行（全部 / op / gt / pt / qg / qo）
-/// - 词汇列表（ListView.builder）
-/// - AppBar 显示今日待复习数量
+/// - 进度点阵墙（25×34，850 个格子）
+/// - 黄金18词核心实验室 Banner
+/// - 分类筛选 Chip 行
+/// - 词汇列表（CustomScrollView + SliverList）
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -38,50 +41,111 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // 获取全量词汇（用于计算各分类数量和今日待复习）
     final allWordsAsync = ref.watch(allWordsProvider);
+    final srsAsync = ref.watch(srsNotifierProvider);
 
-    // 构建筛选条件
     final filter = WordFilter(
       category: _selectedCategory,
       searchQuery: _searchQuery.isEmpty ? null : _searchQuery,
     );
-
-    // 获取过滤后的词汇列表
     final filteredAsync = ref.watch(filteredWordsProvider(filter));
 
-    // 获取今日待复习数量（监听 srsNotifierProvider 以便数据变化时刷新）
-    ref.watch(srsNotifierProvider);
     final dueCount = allWordsAsync.valueOrNull != null
         ? ref
               .read(srsNotifierProvider.notifier)
               .getDueCount(allWordsAsync.valueOrNull!)
         : 0;
 
+    // 已掌握数量（masteryLevel >= 1）
+    final masteredCount =
+        srsAsync.valueOrNull?.values.where((e) => e.masteryLevel >= 1).length ??
+        0;
+
     return Scaffold(
       appBar: _buildAppBar(context, dueCount),
-      body: Column(
-        children: [
-          // _buildSearchBar(context),
-          allWordsAsync.when(
-            data: (allWords) => _buildCategoryChips(context, allWords),
-            loading: () => const SizedBox(height: 56),
-            error: (e, s) => const SizedBox(height: 56),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: filteredAsync.when(
-              data: (words) => _buildWordList(context, words),
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => _buildErrorView(context, error),
-            ),
-          ),
-        ],
+      body: filteredAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, _) => _buildErrorView(context, error),
+        data: (filteredWords) {
+          final isFiltering =
+              _selectedCategory != null || _searchQuery.isNotEmpty;
+
+          return CustomScrollView(
+            slivers: [
+              // ── 搜索栏 ──────────────────────────────────────
+              SliverToBoxAdapter(child: _buildSearchBar(context)),
+
+              // ── 进度点阵墙（仅无筛选时显示）────────────────
+              if (!isFiltering)
+                SliverToBoxAdapter(
+                  child: allWordsAsync.when(
+                    data: (allWords) => _buildDotMatrixSection(
+                      context,
+                      allWords,
+                      srsAsync.valueOrNull ?? {},
+                      masteredCount,
+                    ),
+                    loading: () => const SizedBox(height: 8),
+                    error: (_, __) => const SizedBox.shrink(),
+                  ),
+                ),
+
+              // ── 黄金18词 Banner（仅无筛选时显示）───────────
+              if (!isFiltering)
+                SliverToBoxAdapter(child: _buildGoldenWordsBanner(context)),
+
+              // ── 分类筛选 Chip 行 ─────────────────────────────
+              SliverToBoxAdapter(
+                child: allWordsAsync.when(
+                  data: (allWords) => _buildCategoryChips(context, allWords),
+                  loading: () => const SizedBox(height: 52),
+                  error: (_, __) => const SizedBox(height: 52),
+                ),
+              ),
+
+              SliverToBoxAdapter(child: const Divider(height: 1)),
+
+              // ── 词汇列表 ─────────────────────────────────────
+              if (filteredWords.isEmpty)
+                SliverFillRemaining(child: _buildEmptyView(context))
+              else
+                SliverList(
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    if (index < filteredWords.length - 1) {
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          WordListTile(
+                            word: filteredWords[index],
+                            onTap: () => _navigateToDetail(
+                              context,
+                              filteredWords[index],
+                              filteredWords,
+                            ),
+                          ),
+                          const Divider(height: 1, indent: 16, endIndent: 16),
+                        ],
+                      );
+                    }
+                    return WordListTile(
+                      word: filteredWords[index],
+                      onTap: () => _navigateToDetail(
+                        context,
+                        filteredWords[index],
+                        filteredWords,
+                      ),
+                    );
+                  }, childCount: filteredWords.length),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
 
-  /// 构建 AppBar（含今日待复习徽章）
+  // ── AppBar ────────────────────────────────────────────────────
+
   AppBar _buildAppBar(BuildContext context, int dueCount) {
     return AppBar(
       title: const Text('Basic English 850'),
@@ -125,19 +189,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  /// 构建搜索栏
+  // ── 搜索栏 ────────────────────────────────────────────────────
+
   Widget _buildSearchBar(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: TextField(
         controller: _searchController,
         onChanged: (value) => setState(() => _searchQuery = value),
         decoration: InputDecoration(
           hintText: '搜索单词或中文释义...',
-          prefixIcon: const Icon(Icons.search),
+          prefixIcon: const Icon(Icons.search, size: 20),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear),
+                  icon: const Icon(Icons.clear, size: 18),
                   onPressed: () {
                     _searchController.clear();
                     setState(() => _searchQuery = '');
@@ -148,14 +213,156 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             horizontal: 16,
             vertical: 10,
           ),
+          isDense: true,
         ),
       ),
     );
   }
 
-  /// 构建分类筛选 Chip 行
+  // ── 进度点阵墙区域 ────────────────────────────────────────────
+
+  Widget _buildDotMatrixSection(
+    BuildContext context,
+    List<Word> allWords,
+    Map<String, SRSEntry> srsData,
+    int masteredCount,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 统计文字
+          Row(
+            children: [
+              Text(
+                '已掌握 ',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+              Text(
+                '$masteredCount',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.stoneBlack,
+                ),
+              ),
+              Text(
+                ' / 850',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+              const Spacer(),
+              // 图例
+              _buildLegendDot(AppColors.surfaceContainerHighest, '未学'),
+              const SizedBox(width: 8),
+              _buildLegendDot(
+                AppColors.forestGreen.withValues(alpha: 0.7),
+                '已学',
+              ),
+              const SizedBox(width: 8),
+              _buildLegendDot(AppColors.harvestGold, '精通'),
+            ],
+          ),
+          const SizedBox(height: 12),
+          // 点阵墙（居中）
+          Center(
+            child: ProgressDotMatrix(words: allWords, srsData: srsData),
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLegendDot(Color color, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            color: AppColors.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ── 黄金18词 Banner ───────────────────────────────────────────
+
+  Widget _buildGoldenWordsBanner(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: InkWell(
+        onTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const GoldenWordsScreen())),
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: AppColors.stoneBlack,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            children: [
+              const Text('⚡', style: TextStyle(fontSize: 18)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '黄金18词核心实验室',
+                      style: TextStyle(
+                        color: AppColors.harvestGold,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'Georgia',
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      '掌握词块搭配，用小词说大话',
+                      style: TextStyle(
+                        color: AppColors.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios,
+                size: 14,
+                color: AppColors.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── 分类筛选 Chip 行 ──────────────────────────────────────────
+
   Widget _buildCategoryChips(BuildContext context, List<Word> allWords) {
-    // 计算各分类词汇数量
     final categoryCounts = <String, int>{};
     for (final word in allWords) {
       categoryCounts[word.c] = (categoryCounts[word.c] ?? 0) + 1;
@@ -167,7 +374,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         children: [
-          // "全部" Chip
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: CategoryFilterChip(
@@ -177,7 +383,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               onTap: () => setState(() => _selectedCategory = null),
             ),
           ),
-          // 各分类 Chip
           ..._categories.map((cat) {
             final count = categoryCounts[cat] ?? 0;
             final catName = AppCategoryColors.names[cat] ?? cat;
@@ -197,45 +402,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  /// 构建词汇列表
-  Widget _buildWordList(BuildContext context, List<Word> words) {
-    if (words.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.search_off,
-              size: 64,
+  // ── 空状态 ────────────────────────────────────────────────────
+
+  Widget _buildEmptyView(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.search_off,
+            size: 64,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            '没有找到匹配的词汇',
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(height: 16),
-            Text(
-              '没有找到匹配的词汇',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return ListView.separated(
-      itemCount: words.length,
-      separatorBuilder: (context, _) =>
-          const Divider(height: 1, indent: 16, endIndent: 16),
-      itemBuilder: (context, index) {
-        final word = words[index];
-        return WordListTile(
-          word: word,
-          onTap: () => _navigateToDetail(context, word, words),
-        );
-      },
+          ),
+        ],
+      ),
     );
   }
 
-  /// 构建错误视图
+  // ── 错误视图 ──────────────────────────────────────────────────
+
   Widget _buildErrorView(BuildContext context, Object error) {
     return Center(
       child: Padding(
@@ -250,14 +442,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             const SizedBox(height: 16),
             Text('加载词汇数据失败', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Text(
-              error.toString(),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
-            ),
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: () => ref.invalidate(allWordsProvider),
@@ -270,7 +454,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  /// 跳转到单词详情页
+  // ── 导航 ──────────────────────────────────────────────────────
+
   void _navigateToDetail(BuildContext context, Word word, List<Word> wordList) {
     final initialIndex = wordList.indexOf(word);
     Navigator.of(context).push(

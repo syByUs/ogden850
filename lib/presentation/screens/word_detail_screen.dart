@@ -6,6 +6,7 @@ import '../../domain/word.dart';
 import '../../providers/favorites_provider.dart';
 import '../../providers/tts_provider.dart';
 import '../widgets/highlighted_example_text.dart';
+import '../widgets/word_combination_tile.dart';
 
 class WordDetailScreen extends ConsumerStatefulWidget {
   final Word word;
@@ -36,7 +37,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen>
     _currentIndex = widget.initialIndex.clamp(0, _maxIndex);
     _pageController = PageController(
       initialPage: _currentIndex,
-      viewportFraction: 0.92,
+      viewportFraction: 1.0,
     );
     _ttsAnimController = AnimationController(
       vsync: this,
@@ -117,14 +118,19 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen>
             _ProgressBar(current: _currentIndex, total: widget.wordList.length),
           Expanded(
             child: widget.wordList.length <= 1
-                ? _buildSingleCard(context, _currentWord, ttsState)
+                ? _WordDetailBody(
+                    word: _currentWord,
+                    ttsState: ttsState,
+                    ttsRotation: _ttsRotation,
+                    onTTSTap: _toggleTTS,
+                  )
                 : PageView.builder(
                     controller: _pageController,
                     itemCount: widget.wordList.length,
                     onPageChanged: _onPageChanged,
                     itemBuilder: (context, index) {
                       final word = widget.wordList[index];
-                      return _WordCard(
+                      return _WordDetailBody(
                         word: word,
                         ttsState: index == _currentIndex ? ttsState : null,
                         ttsRotation: _ttsRotation,
@@ -142,19 +148,9 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen>
       ),
     );
   }
-
-  Widget _buildSingleCard(BuildContext context, Word word, TTSState ttsState) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: _WordCard(
-        word: word,
-        ttsState: ttsState,
-        ttsRotation: _ttsRotation,
-        onTTSTap: _toggleTTS,
-      ),
-    );
-  }
 }
+
+// ── 进度条 ────────────────────────────────────────────────────────
 
 class _ProgressBar extends StatelessWidget {
   final int current;
@@ -192,13 +188,15 @@ class _PageIndicator extends StatelessWidget {
   }
 }
 
-class _WordCard extends StatelessWidget {
+// ── 单词详情主体（CustomScrollView + SliverList）────────────────────
+
+class _WordDetailBody extends StatelessWidget {
   final Word word;
   final TTSState? ttsState;
   final Animation<double> ttsRotation;
   final VoidCallback? onTTSTap;
 
-  const _WordCard({
+  const _WordDetailBody({
     required this.word,
     required this.ttsState,
     required this.ttsRotation,
@@ -214,132 +212,177 @@ class _WordCard extends StatelessWidget {
         AppCategoryColors.background[word.c] ??
         categoryColor.withValues(alpha: 0.08);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      child: Card(
-        elevation: 3,
-        shadowColor: categoryColor.withValues(alpha: 0.2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                categoryBgColor.withValues(alpha: 0.4),
-                Theme.of(context).colorScheme.surface,
-              ],
+    return CustomScrollView(
+      slivers: [
+        // ── 头部：分类标签 + 单词 + 音标 + TTS ──────────────
+        SliverToBoxAdapter(
+          child: _HeaderSection(
+            word: word,
+            categoryColor: categoryColor,
+            categoryBgColor: categoryBgColor,
+            ttsState: ttsState,
+            ttsRotation: ttsRotation,
+            onTTSTap: onTTSTap,
+          ),
+        ),
+
+        // ── 中文释义 ─────────────────────────────────────────
+        SliverToBoxAdapter(
+          child: _SectionCard(
+            icon: Icons.translate,
+            label: 'Chinese',
+            child: Text(
+              word.zh,
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _CategoryChip(
-                  category: word.c,
-                  color: categoryColor,
-                  bgColor: categoryBgColor,
-                ),
-                const SizedBox(height: 20),
-                _WordHeader(
-                  word: word,
-                  categoryColor: categoryColor,
-                  ttsState: ttsState,
-                  ttsRotation: ttsRotation,
-                  onTTSTap: onTTSTap,
-                ),
-                const SizedBox(height: 24),
-                _CardDivider(color: categoryColor),
-                const SizedBox(height: 20),
-                _Section(
-                  icon: Icons.translate,
-                  label: 'Chinese',
-                  child: Text(
-                    word.zh,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
+        ),
+
+        // ── 英文释义（降低视觉权重）──────────────────────────
+        SliverToBoxAdapter(
+          child: _SectionCard(
+            icon: Icons.menu_book_outlined,
+            label: 'Definition',
+            child: Text(
+              word.en,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                height: 1.6,
+              ),
+            ),
+          ),
+        ),
+
+        // ── 例句 ─────────────────────────────────────────────
+        if (word.ex.isNotEmpty)
+          SliverToBoxAdapter(
+            child: _SectionCard(
+              icon: Icons.format_quote_outlined,
+              label: 'Example',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: categoryColor.withValues(alpha: 0.05),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: categoryColor.withValues(alpha: 0.15),
+                      ),
+                    ),
+                    child: HighlightedExampleText(
+                      text: word.ex,
+                      targetWord: word.w,
+                      category: word.c,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontStyle: FontStyle.italic,
+                        height: 1.6,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 20),
-                _CardDivider(color: categoryColor),
-                const SizedBox(height: 20),
-                _Section(
-                  icon: Icons.menu_book_outlined,
-                  label: 'Definition',
-                  child: Text(
-                    word.en,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyLarge?.copyWith(height: 1.6),
-                  ),
-                ),
-                if (word.ex.isNotEmpty) ...[
-                  const SizedBox(height: 20),
-                  _CardDivider(color: categoryColor),
-                  const SizedBox(height: 20),
-                  _ExampleSection(word: word, categoryColor: categoryColor),
+                  if (word.exz.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        word.exz,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withValues(alpha: 0.6),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
-                if (word.s.isNotEmpty) ...[
-                  const SizedBox(height: 20),
-                  _CardDivider(color: categoryColor),
-                  const SizedBox(height: 20),
-                  _SynonymsSection(word: word, categoryColor: categoryColor),
-                ],
-                const SizedBox(height: 8),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+
+        // ── 同义词 ───────────────────────────────────────────
+        if (word.s.isNotEmpty)
+          SliverToBoxAdapter(
+            child: _SectionCard(
+              icon: Icons.compare_arrows,
+              label: 'Synonyms',
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: word.s.map((synonym) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: categoryColor.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: categoryColor.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Text(
+                      synonym,
+                      style: TextStyle(
+                        color: categoryColor,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+
+        // ── 降维大杀器 🔥 ────────────────────────────────────
+        if (word.advancedReplacements.isNotEmpty)
+          SliverToBoxAdapter(child: _AdvancedReplacementsSection(word: word)),
+
+        // ── 万能词块实验室（仅黄金词）────────────────────────
+        if (word.isGolden18 && word.combinations.isNotEmpty) ...[
+          SliverToBoxAdapter(child: _CombinationsHeader(word: word)),
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => Padding(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  index == 0 ? 0 : 8,
+                  16,
+                  index == word.combinations.length - 1 ? 24 : 0,
+                ),
+                child: WordCombinationTile(
+                  combination: word.combinations[index],
+                ),
+              ),
+              childCount: word.combinations.length,
+            ),
+          ),
+        ],
+
+        const SliverToBoxAdapter(child: SizedBox(height: 32)),
+      ],
     );
   }
 }
 
-class _CategoryChip extends StatelessWidget {
-  final String category;
-  final Color color;
-  final Color bgColor;
+// ── 头部区域 ──────────────────────────────────────────────────────
 
-  const _CategoryChip({
-    required this.category,
-    required this.color,
-    required this.bgColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        AppCategoryColors.names[category] ?? category,
-        style: TextStyle(
-          color: color,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-class _WordHeader extends StatelessWidget {
+class _HeaderSection extends StatelessWidget {
   final Word word;
   final Color categoryColor;
+  final Color categoryBgColor;
   final TTSState? ttsState;
   final Animation<double> ttsRotation;
   final VoidCallback? onTTSTap;
 
-  const _WordHeader({
+  const _HeaderSection({
     required this.word,
     required this.categoryColor,
+    required this.categoryBgColor,
     required this.ttsState,
     required this.ttsRotation,
     required this.onTTSTap,
@@ -351,55 +394,126 @@ class _WordHeader extends StatelessWidget {
         ttsState?.isPlaying == true && ttsState?.currentWord == word.w;
     final ttsAvailable = ttsState?.isAvailable == true;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            categoryBgColor.withValues(alpha: 0.5),
+            Theme.of(context).colorScheme.surface,
+          ],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 分类标签
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: categoryBgColor,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: categoryColor.withValues(alpha: 0.3)),
+            ),
+            child: Text(
+              AppCategoryColors.names[word.c] ?? word.c,
+              style: TextStyle(
+                color: categoryColor,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          // 单词 + TTS
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                word.w,
-                style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: categoryColor,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      word.w,
+                      style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: categoryColor,
+                      ),
+                    ),
+                    if (word.ipa.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        word.ipa,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withValues(alpha: 0.5),
+                              fontStyle: FontStyle.italic,
+                            ),
+                      ),
+                    ],
+                    // 黄金词标记
+                    if (word.isGolden18) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.harvestGold.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('⚡', style: TextStyle(fontSize: 11)),
+                            const SizedBox(width: 4),
+                            Text(
+                              'GOLDEN WORD',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.0,
+                                color: AppColors.harvestGold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              if (word.ipa.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(
-                  word.ipa,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.55),
-                    fontStyle: FontStyle.italic,
-                  ),
+              if (ttsAvailable && onTTSTap != null) ...[
+                const SizedBox(width: 12),
+                _TTSButton(
+                  isPlaying: isPlaying,
+                  rotationAnimation: ttsRotation,
+                  onTap: onTTSTap!,
+                  color: categoryColor,
                 ),
               ],
             ],
           ),
-        ),
-        if (ttsAvailable && onTTSTap != null) ...[
-          const SizedBox(width: 12),
-          _TTSButton(
-            isPlaying: isPlaying,
-            rotationAnimation: ttsRotation,
-            onTap: onTTSTap!,
-            color: categoryColor,
-          ),
         ],
-      ],
+      ),
     );
   }
 }
 
-class _Section extends StatelessWidget {
+// ── 通用 Section 卡片 ─────────────────────────────────────────────
+
+class _SectionCard extends StatelessWidget {
   final IconData icon;
   final String label;
   final Widget child;
 
-  const _Section({
+  const _SectionCard({
     required this.icon,
     required this.label,
     required this.child,
@@ -407,136 +521,170 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(
-              icon,
-              size: 15,
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.45),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(
-                  context,
-                ).colorScheme.onSurface.withValues(alpha: 0.45),
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        child,
-      ],
-    );
-  }
-}
-
-class _ExampleSection extends StatelessWidget {
-  final Word word;
-  final Color categoryColor;
-
-  const _ExampleSection({required this.word, required this.categoryColor});
-
-  @override
-  Widget build(BuildContext context) {
-    return _Section(
-      icon: Icons.format_quote_outlined,
-      label: 'Example',
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: categoryColor.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: categoryColor.withValues(alpha: 0.15)),
-            ),
-            child: HighlightedExampleText(
-              text: word.ex,
-              targetWord: word.w,
-              category: word.c,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                fontStyle: FontStyle.italic,
-                height: 1.6,
+          Row(
+            children: [
+              Icon(
+                icon,
+                size: 14,
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.4),
               ),
-            ),
-          ),
-          if (word.exz.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                word.exz,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Theme.of(
                     context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.6),
+                  ).colorScheme.onSurface.withValues(alpha: 0.4),
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
+          const SizedBox(height: 8),
+          child,
+          const SizedBox(height: 4),
+          const Divider(height: 1),
         ],
       ),
     );
   }
 }
 
-class _SynonymsSection extends StatelessWidget {
-  final Word word;
-  final Color categoryColor;
+// ── 降维大杀器版块 ────────────────────────────────────────────────
 
-  const _SynonymsSection({required this.word, required this.categoryColor});
+class _AdvancedReplacementsSection extends StatelessWidget {
+  final Word word;
+
+  const _AdvancedReplacementsSection({required this.word});
 
   @override
   Widget build(BuildContext context) {
-    return _Section(
-      icon: Icons.compare_arrows,
-      label: 'Synonyms',
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: word.s.map((synonym) {
-          return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: categoryColor.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: categoryColor.withValues(alpha: 0.25)),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.spiceAmber.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: AppColors.spiceAmber.withValues(alpha: 0.25),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Text('🔥', style: TextStyle(fontSize: 14)),
+                const SizedBox(width: 6),
+                Text(
+                  '降维大杀器',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.spiceAmber,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '用它替代高级词',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
-            child: Text(
-              synonym,
-              style: TextStyle(
-                color: categoryColor,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: word.advancedReplacements.map((advanced) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.spiceAmber.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppColors.spiceAmber.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Text(
+                    advanced,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.spiceAmber,
+                    ),
+                  ),
+                );
+              }).toList(),
             ),
-          );
-        }).toList(),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _CardDivider extends StatelessWidget {
-  final Color color;
+// ── 词块实验室标题 ────────────────────────────────────────────────
 
-  const _CardDivider({required this.color});
+class _CombinationsHeader extends StatelessWidget {
+  final Word word;
+
+  const _CombinationsHeader({required this.word});
 
   @override
   Widget build(BuildContext context) {
-    return Divider(color: color.withValues(alpha: 0.15), thickness: 1);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: Row(
+        children: [
+          const Text('🧪', style: TextStyle(fontSize: 16)),
+          const SizedBox(width: 8),
+          Text(
+            '万能词块实验室',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.stoneBlack,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: AppColors.harvestGold.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              '${word.combinations.length} 个词块',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: AppColors.harvestGold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
+
+// ── TTS 按钮 ──────────────────────────────────────────────────────
 
 class _TTSButton extends StatelessWidget {
   final bool isPlaying;
