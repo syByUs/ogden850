@@ -1,16 +1,264 @@
-# ogden
+# Ogden's Basic English 850
 
-A new Flutter project.
+一款基于 **Ogden's Basic English 850 词**的移动端词汇学习 App，使用 Flutter 构建，支持 iOS 和 Android。
 
-## Getting Started
+核心理念：用最小词汇集覆盖最大表达需求。掌握这 850 个词，就能在绝大多数真实场景中生存、沟通。
 
-This project is a starting point for a Flutter application.
+---
 
-A few resources to get you started if this is your first Flutter project:
+## 功能概览
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+### 冷启动评估
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+首次打开 App 时，会进入一个 **Tinder 式卡片滑动评估**。
+
+- 随机抽取 20 个词，逐一展示
+- 右滑 → **KNOWN**（认识），左滑 → **UNSEEN**（不认识）
+- 评估完成后进入结算动画页，显示圆环进度图和已掌握词数估算
+- 系统根据评估结果自动初始化学习进度，跳过已掌握的词
+- 可随时点击右上角 ✕ 跳过评估直接进入主界面
+
+---
+
+### 首页 — 词汇浏览
+
+**进度点阵墙**
+
+- 850 个格子排列成 25×34 的点阵，每个格子代表一个词
+- 颜色区分三种状态：未学（灰）、已学（绿）、精通（金）
+- 一眼看出整体学习进度
+
+**黄金 18 词 Banner**
+
+- 快速入口，跳转至黄金词核心实验室
+
+**分类筛选**
+
+| 分类代码 | 含义 |
+|---------|------|
+| `op` | 操作词（动词/介词） |
+| `gt` | 通用词 |
+| `pt` | 图示词 |
+| `qg` | 通用量词 |
+| `qo` | 操作量词 |
+
+- 支持按分类筛选，也支持搜索（英文单词或中文释义）
+
+**词汇列表**
+
+- 点击任意词条进入单词详情页
+- 支持在当前筛选结果内左右翻页浏览
+
+---
+
+### 单词详情页
+
+每个词条包含：
+
+- **单词 + IPA 音标**
+- **分类标签**（颜色区分）
+- **🔊 TTS 发音按钮**（点击朗读，播放中显示旋转动画）
+- **中文释义**
+- **英文释义**
+- **例句**（英文 + 中文翻译，目标词高亮显示）
+- **同义词**（Chip 标签展示）
+- **🔥 降维大杀器**（该词可替代的高级词汇列表，如 `make` → create / produce / manufacture）
+- **⚡ 黄金词标记** + **🧪 万能词块实验室**（仅黄金 18 词显示，见下文）
+
+多词浏览时顶部显示进度条，底部显示页码，左右滑动翻页，切换时自动停止 TTS。
+
+---
+
+### 黄金 18 词核心实验室
+
+18 个使用频率最高的核心动词：
+
+> make · get · give · take · come · go · send · put · seem · let · keep · have · do · be · say · see · know · think
+
+每个黄金词包含：
+
+**词块搭配（Combinations）**
+
+每个词配有 3~4 个高频词块，例如 `put` 的词块：
+
+| 词块 | 中文 | 例句 |
+|------|------|------|
+| put off | 推迟 | Do not put off what you can do today. |
+| put on | 穿上；戴上 | Put on your coat, it is cold. |
+| put down | 放下；记下 | Put down your name here. |
+| put out | 熄灭；伸出 | Put out the fire quickly. |
+
+**降维大杀器**
+
+列出该词可替代的高级词汇，帮助用户建立"小词替大词"的思维。
+
+---
+
+### Flashcard 抽认卡
+
+**卡片正面**：英文单词 + IPA 音标 + 分类标签
+
+**卡片背面**（点击翻转）：中文释义 + 英文释义 + 例句
+
+功能特性：
+
+- 3D 翻转动画（Y 轴旋转）
+- **手动 TTS 按钮**：卡片下方随时点击朗读当前单词
+- **自动朗读**：可在设置中开启，翻到新卡片时自动播放发音
+- 翻转后显示「认识 ✓」/「不认识 ✗」按钮
+- 完成后显示统计（总计 / 认识 / 不认识）
+- 支持「再来一轮」重新洗牌
+
+**SRS 模式**：从进度页进入时，仅展示当日到期需复习的词汇（间隔重复算法）。
+
+---
+
+### 测验
+
+支持三种题型：
+
+**看英文选中文（enToZh）**
+- 题目显示英文单词，选项为中文释义
+- 新题出现时**自动 TTS 朗读**英文单词
+
+**看中文选英文（zhToEn）**
+- 题目显示中文释义，选项为英文单词
+
+**⚡ 生存降维**
+- 真实出行场景题（机场、酒店、问路等）
+- 用 Ogden 小词应对真实情境
+- 答错时显示解析说明
+
+通用特性：
+
+- 可选题目数量（10 / 20 / 50 题）
+- 答题后即时颜色反馈（绿色正确 / 红色错误）+ 震动反馈
+- 答对自动 1.2 秒后跳下一题
+- 结果页显示得分百分比和错题列表
+- 错题可直接跳转 Flashcard 复习
+
+---
+
+### 收藏
+
+- 在单词详情页点击 ♡ 收藏/取消收藏
+- 收藏页展示所有已收藏词汇
+- 支持从收藏页直接进入 Flashcard 或测验
+
+---
+
+### 学习进度
+
+- **圆形进度环**：已学习 / 850 词百分比
+- **连续学习天数（Streak）**：记录连续打卡天数
+- **今日待复习数量**：来自 SRS 算法
+- **开始复习按钮**：一键进入当日到期词汇的 Flashcard
+
+**TTS 发音设置**（在进度页底部）：
+
+| 设置项 | 说明 |
+|--------|------|
+| Flashcard 自动朗读 | 翻到新卡片时自动播放发音 |
+| 语速 | 滑块调节，慢 / 正常 / 快（0.1 ~ 1.0） |
+| 口音 | 美式（en-US）/ 英式（en-GB） |
+| 试听 | 点击播放 "hello" 预览当前设置效果 |
+
+---
+
+### TTS 发音系统
+
+基于 `flutter_tts` 实现，全平台可用（iOS / Android）。
+
+- **单词详情页**：点击 🔊 按钮手动朗读，播放中显示旋转动画
+- **Flashcard**：卡片下方手动按钮 + 可选自动朗读
+- **测验（enToZh 模式）**：每道新题自动朗读英文单词
+- TTS 不可用时所有入口自动隐藏，不影响其他功能
+- 语速和口音设置实时生效，持久化保存
+
+---
+
+## 技术栈
+
+| 层级 | 技术 |
+|------|------|
+| 框架 | Flutter 3.x |
+| 状态管理 | Riverpod 2.x（`flutter_riverpod`） |
+| 路由 | go_router 14.x |
+| 本地存储 | shared_preferences |
+| TTS | flutter_tts 4.x |
+| 属性测试 | glados |
+
+**架构**：Feature-first 分层架构
+
+```
+lib/
+├── data/           # 数据层（本地存储）
+├── domain/         # 领域模型（Word, AppSettings, SRSEntry 等）
+├── providers/      # Riverpod Providers（状态管理）
+├── presentation/
+│   ├── screens/    # 页面
+│   └── widgets/    # 可复用组件
+├── app_theme.dart  # 主题配置
+├── router.dart     # 路由配置
+└── main.dart
+```
+
+**数据来源**：词汇数据内置于 `assets/data/words.json`，包含 850 个词条，每条包含单词、分类、中文释义、英文释义、例句、IPA 音标、同义词、词块搭配等字段。
+
+---
+
+## 本地运行
+
+**环境要求**
+
+- Flutter SDK `^3.10`
+- Dart SDK `^3.10.8`
+- iOS 12+ / Android 5.0+
+
+**步骤**
+
+```bash
+# 克隆项目
+git clone <repo-url>
+cd ogden_app
+
+# 安装依赖
+flutter pub get
+
+# 运行（iOS 模拟器或 Android 模拟器）
+flutter run
+
+# 构建 release
+flutter build ios --release
+flutter build apk --release
+```
+
+---
+
+## 词汇数据字段说明
+
+```json
+{
+  "w": "make",           // 单词
+  "c": "op",             // 分类
+  "zh": "制造；使得",     // 中文释义
+  "en": "to produce or cause something", // 英文释义
+  "ex": "She can make a good meal.",     // 英文例句
+  "exz": "她能做一顿好饭。",              // 例句中文翻译
+  "s": ["create", "build"],              // 同义词
+  "ipa": "/meɪk/",                       // IPA 音标
+  "isGolden18": true,                    // 是否黄金词
+  "combinations": [...],                 // 词块搭配
+  "advancedReplacements": ["create", "produce", "manufacture"]  // 降维替换词
+}
+```
+
+---
+
+## 设计理念
+
+**"降维打击"**：用 850 个基础词替代复杂词汇，降低表达门槛，提升实用性。
+
+**"生存优先"**：学习内容围绕真实场景（出行、问路、购物、就医）设计，而非应试。
+
+**"最小可用"**：每个功能都以最低认知负担为目标，避免信息过载。
