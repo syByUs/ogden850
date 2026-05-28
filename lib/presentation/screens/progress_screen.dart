@@ -8,7 +8,9 @@ import '../../app_theme.dart';
 import '../../domain/word.dart';
 import '../../providers/flashcard_provider.dart';
 import '../../providers/progress_provider.dart';
+import '../../providers/settings_provider.dart';
 import '../../providers/srs_provider.dart';
+import '../../providers/tts_provider.dart';
 import '../../providers/word_providers.dart';
 import '../../router.dart';
 
@@ -87,6 +89,9 @@ class ProgressScreen extends ConsumerWidget {
                 const SizedBox(height: 32),
                 // 开始复习按钮
                 _buildReviewButton(context, ref, allWords, dueCount),
+                const SizedBox(height: 32),
+                // TTS 设置
+                _TTSSettingsCard(ref: ref),
                 const SizedBox(height: 24),
               ],
             ),
@@ -319,5 +324,167 @@ class _StatCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// TTS 设置卡片
+class _TTSSettingsCard extends ConsumerWidget {
+  final WidgetRef ref;
+
+  const _TTSSettingsCard({required this.ref});
+
+  @override
+  Widget build(BuildContext context, WidgetRef widgetRef) {
+    final settingsAsync = widgetRef.watch(settingsNotifierProvider);
+    final settings = settingsAsync.valueOrNull;
+    final ttsState = widgetRef.watch(ttsNotifierProvider);
+
+    if (settings == null) return const SizedBox.shrink();
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.volume_up_outlined,
+                  size: 18,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '发音设置',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                const Spacer(),
+                // 试听按钮
+                if (ttsState.isAvailable)
+                  TextButton.icon(
+                    onPressed: () {
+                      widgetRef
+                          .read(ttsNotifierProvider.notifier)
+                          .speak('hello');
+                    },
+                    icon: const Icon(Icons.play_circle_outline, size: 16),
+                    label: const Text('试听'),
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // Flashcard 自动播放
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Flashcard 自动朗读',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      Text(
+                        '翻卡时自动播放单词发音',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: settings.flashcardAutoPlay,
+                  onChanged: (v) => widgetRef
+                      .read(settingsNotifierProvider.notifier)
+                      .setFlashcardAutoPlay(v),
+                ),
+              ],
+            ),
+            const Divider(height: 24),
+
+            // 语速
+            Row(
+              children: [
+                Text('语速', style: Theme.of(context).textTheme.bodyMedium),
+                const Spacer(),
+                Text(
+                  _rateLabel(settings.ttsSpeechRate),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            Slider(
+              value: settings.ttsSpeechRate,
+              min: 0.1,
+              max: 1.0,
+              divisions: 9,
+              onChanged: (v) => widgetRef
+                  .read(settingsNotifierProvider.notifier)
+                  .setTTSSpeechRate(v),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '慢',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                Text(
+                  '快',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 24),
+
+            // 语言选择
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '口音',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'en-US', label: Text('美式')),
+                    ButtonSegment(value: 'en-GB', label: Text('英式')),
+                  ],
+                  selected: {settings.ttsLanguage},
+                  onSelectionChanged: (s) => widgetRef
+                      .read(settingsNotifierProvider.notifier)
+                      .setTTSLanguage(s.first),
+                  style: ButtonStyle(visualDensity: VisualDensity.compact),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _rateLabel(double rate) {
+    if (rate <= 0.2) return '很慢';
+    if (rate <= 0.4) return '慢';
+    if (rate <= 0.6) return '正常';
+    if (rate <= 0.8) return '快';
+    return '很快';
   }
 }

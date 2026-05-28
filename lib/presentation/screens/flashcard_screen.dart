@@ -171,6 +171,9 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen>
                     ),
                   ),
                 ),
+                const SizedBox(height: 12),
+                // 手动 TTS 按钮（始终可用）
+                _buildTTSRow(context, card),
                 const SizedBox(height: 24),
                 // 按钮区域
                 if (!state.isFlipped)
@@ -180,6 +183,38 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen>
                 const SizedBox(height: 16),
               ],
             ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 手动 TTS 播放行
+  Widget _buildTTSRow(BuildContext context, Word card) {
+    final ttsState = ref.watch(ttsNotifierProvider);
+    if (!ttsState.isAvailable) return const SizedBox.shrink();
+    final isPlaying = ttsState.isPlaying && ttsState.currentWord == card.w;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton.outlined(
+          onPressed: () {
+            if (isPlaying) {
+              ref.read(ttsNotifierProvider.notifier).stop();
+            } else {
+              ref.read(ttsNotifierProvider.notifier).speak(card.w);
+            }
+          },
+          icon: Icon(
+            isPlaying ? Icons.stop_circle_outlined : Icons.volume_up_outlined,
+          ),
+          tooltip: isPlaying ? '停止' : '朗读单词',
+        ),
+        const SizedBox(width: 8),
+        Text(
+          card.w,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],

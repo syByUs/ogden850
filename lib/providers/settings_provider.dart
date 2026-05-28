@@ -36,6 +36,18 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
     final repository = ref.read(wordRepositoryProvider);
     await repository.saveSettings(updated);
   }
+
+  /// 设置 TTS 语速
+  ///
+  /// [rate] 语速，0.1（慢）~ 1.0（快）
+  /// 更新状态并持久化保存。
+  Future<void> setTTSSpeechRate(double rate) async {
+    final current = state.valueOrNull ?? const AppSettings();
+    final updated = current.copyWith(ttsSpeechRate: rate.clamp(0.1, 1.0));
+    state = AsyncData(updated);
+    final repository = ref.read(wordRepositoryProvider);
+    await repository.saveSettings(updated);
+  }
 }
 
 /// 设置 Notifier 全局 Provider

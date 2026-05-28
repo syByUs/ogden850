@@ -8,6 +8,7 @@ import '../../domain/survival_quiz_data.dart';
 import '../../domain/word.dart';
 import '../../providers/flashcard_provider.dart';
 import '../../providers/quiz_provider.dart';
+import '../../providers/tts_provider.dart';
 import '../../router.dart';
 
 /// 测验页面
@@ -29,17 +30,34 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   int _selectedCount = 10;
   QuizDirection _selectedDirection = QuizDirection.enToZh;
   QuizConfig? _activeConfig;
+  // 记录上一题，避免重复播放
+  int? _lastSpokenIndex;
 
   @override
   Widget build(BuildContext context) {
     if (_activeConfig == null) return _buildConfigPage(context);
 
     final quizState = ref.watch(quizNotifierProvider(_activeConfig!));
+
+    // enToZh 模式下，新题目出现时自动读英文单词
+    if (!quizState.isComplete &&
+        quizState.direction == QuizDirection.enToZh &&
+        quizState.currentQuestion?.word != null &&
+        quizState.currentAnswer == null &&
+        _lastSpokenIndex != quizState.currentIndex) {
+      _lastSpokenIndex = quizState.currentIndex;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref
+              .read(ttsNotifierProvider.notifier)
+              .speak(quizState.currentQuestion!.word!.w);
+        }
+      });
+    }
+
     if (quizState.isComplete) return _buildResultPage(context, quizState);
     return _buildQuizPage(context, quizState);
   }
-
-  // ─── 配置页 ───────────────────────────────────────────────────
 
   Widget _buildConfigPage(BuildContext context) {
     final maxCount = widget.words.length;
@@ -814,7 +832,10 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     if (_activeConfig != null) {
       ref.invalidate(quizNotifierProvider(_activeConfig!));
     }
-    setState(() => _activeConfig = null);
+    setState(() {
+      _activeConfig = null;
+      _lastSpokenIndex = null;
+    });
   }
 
   void _reviewWrongWords(

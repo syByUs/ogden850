@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import 'settings_provider.dart';
+
 /// TTS 播放状态
 class TTSState {
   final bool isPlaying;
@@ -53,6 +55,18 @@ class TTSNotifier extends Notifier<TTSState> {
   @override
   TTSState build() {
     _initTTS();
+    // 监听设置变化，同步语速和语言
+    ref.listen(settingsNotifierProvider, (prev, next) {
+      final settings = next.valueOrNull;
+      if (settings == null || _tts == null || !state.isAvailable) return;
+      final prevSettings = prev?.valueOrNull;
+      if (prevSettings?.ttsSpeechRate != settings.ttsSpeechRate) {
+        _tts!.setSpeechRate(settings.ttsSpeechRate);
+      }
+      if (prevSettings?.ttsLanguage != settings.ttsLanguage) {
+        _tts!.setLanguage(settings.ttsLanguage);
+      }
+    });
     // 在 Provider 销毁时停止 TTS
     ref.onDispose(() {
       _tts?.stop();
@@ -67,8 +81,10 @@ class TTSNotifier extends Notifier<TTSState> {
   Future<void> _initTTS() async {
     try {
       _tts = FlutterTts();
-      await _tts!.setSpeechRate(0.5);
-      await _tts!.setLanguage('en-US');
+      // 读取已保存的语速，默认 0.5
+      final settings = ref.read(settingsNotifierProvider).valueOrNull;
+      await _tts!.setSpeechRate(settings?.ttsSpeechRate ?? 0.5);
+      await _tts!.setLanguage(settings?.ttsLanguage ?? 'en-US');
 
       // 设置播放完成回调，重置 isPlaying 状态
       _tts!.setCompletionHandler(() {
