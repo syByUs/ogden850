@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app_theme.dart';
 import '../../domain/survival_quiz_data.dart';
 import '../../domain/word.dart';
 import '../../providers/flashcard_provider.dart';
 import '../../providers/quiz_provider.dart';
-import 'flashcard_screen.dart';
+import '../../router.dart';
 
 /// 测验页面
 ///
@@ -556,7 +557,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
           FilledButton(
             onPressed: () {
               Navigator.of(ctx).pop();
-              Navigator.of(context).pop();
+              context.pop();
             },
             child: const Text('退出'),
           ),
@@ -713,7 +714,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: TextButton.icon(
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () => context.pop(),
                     icon: const Icon(Icons.arrow_back),
                     label: const Text('返回'),
                   ),
@@ -825,12 +826,9 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
         .map((q) => q.word!)
         .toList();
     if (wrongWords.isEmpty) return;
-
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) =>
-            FlashcardScreen(config: FlashcardConfig(words: wrongWords)),
-      ),
+    context.push(
+      AppRoutes.flashcard,
+      extra: FlashcardConfig(words: wrongWords),
     );
   }
 }

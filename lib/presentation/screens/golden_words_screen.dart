@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app_theme.dart';
 import '../../domain/golden_words_data_service.dart';
 import '../../domain/word.dart';
 import '../../providers/word_providers.dart';
-import 'word_detail_screen.dart';
+import '../../router.dart';
 
 /// 黄金18词核心实验室
 ///
@@ -30,7 +31,7 @@ class GoldenWordsScreen extends ConsumerWidget {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           color: AppColors.stoneBlack,
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => context.pop(),
         ),
       ),
       body: allWordsAsync.when(
@@ -141,13 +142,12 @@ class GoldenWordsScreen extends ConsumerWidget {
 
   void _navigateToDetail(BuildContext context, Word word, List<Word> allWords) {
     final index = allWords.indexOf(word);
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => WordDetailScreen(
-          word: word,
-          wordList: allWords,
-          initialIndex: index < 0 ? 0 : index,
-        ),
+    context.push(
+      '${AppRoutes.wordDetail}/${word.w}',
+      extra: WordDetailExtra(
+        word: word,
+        wordList: allWords,
+        initialIndex: index < 0 ? 0 : index,
       ),
     );
   }

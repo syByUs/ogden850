@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app_theme.dart';
 import '../../domain/word.dart';
@@ -7,9 +8,7 @@ import '../../providers/favorites_provider.dart';
 import '../../providers/flashcard_provider.dart';
 import '../../providers/srs_provider.dart';
 import '../../providers/word_providers.dart';
-import 'flashcard_screen.dart';
-import 'quiz_screen.dart';
-import 'word_detail_screen.dart';
+import '../../router.dart';
 
 /// 收藏页面
 ///
@@ -206,31 +205,22 @@ class FavoritesScreen extends ConsumerWidget {
     );
   }
 
-  /// 跳转到 Flashcard 复习（仅收藏词汇）
   void _startFlashcard(BuildContext context, List<Word> words) {
-    final config = FlashcardConfig(words: words);
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => FlashcardScreen(config: config)));
+    context.push(AppRoutes.flashcard, extra: FlashcardConfig(words: words));
   }
 
-  /// 跳转到 Quiz 测验（仅收藏词汇）
   void _startQuiz(BuildContext context, List<Word> words) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => QuizScreen(words: words)));
+    context.push(AppRoutes.quiz, extra: QuizExtra(words: words));
   }
 
-  /// 跳转到单词详情页
   void _navigateToDetail(BuildContext context, Word word, List<Word> wordList) {
     final index = wordList.indexOf(word);
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => WordDetailScreen(
-          word: word,
-          wordList: wordList,
-          initialIndex: index < 0 ? 0 : index,
-        ),
+    context.push(
+      '${AppRoutes.wordDetail}/${word.w}',
+      extra: WordDetailExtra(
+        word: word,
+        wordList: wordList,
+        initialIndex: index < 0 ? 0 : index,
       ),
     );
   }

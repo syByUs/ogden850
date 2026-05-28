@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app_theme.dart';
 import '../../domain/word.dart';
@@ -9,7 +10,7 @@ import '../../providers/flashcard_provider.dart';
 import '../../providers/progress_provider.dart';
 import '../../providers/srs_provider.dart';
 import '../../providers/word_providers.dart';
-import 'flashcard_screen.dart';
+import '../../router.dart';
 
 /// 学习进度页面
 ///
@@ -131,7 +132,6 @@ class ProgressScreen extends ConsumerWidget {
     );
   }
 
-  /// 跳转到 SRS 复习模式的 Flashcard
   void _startSRSReview(
     BuildContext context,
     WidgetRef ref,
@@ -140,13 +140,11 @@ class ProgressScreen extends ConsumerWidget {
     final dueWords = ref
         .read(srsNotifierProvider.notifier)
         .getDueWords(allWords);
-
     if (dueWords.isEmpty) return;
-
-    final config = FlashcardConfig(words: dueWords, srsMode: true);
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => FlashcardScreen(config: config)));
+    context.push(
+      AppRoutes.flashcard,
+      extra: FlashcardConfig(words: dueWords, srsMode: true),
+    );
   }
 }
 

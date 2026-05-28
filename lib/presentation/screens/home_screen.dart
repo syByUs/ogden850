@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app_theme.dart';
 import '../../domain/srs_entry.dart';
 import '../../domain/word.dart';
 import '../../providers/srs_provider.dart';
 import '../../providers/word_providers.dart';
+import '../../router.dart';
 import '../widgets/category_filter_chip.dart';
 import '../widgets/progress_dot_matrix.dart';
 import '../widgets/word_list_tile.dart';
-import 'golden_words_screen.dart';
-import 'word_detail_screen.dart';
 
 /// 首页 — 词汇浏览（重塑版）
 ///
@@ -29,14 +29,33 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   String _searchQuery = '';
   String? _selectedCategory;
+  bool _isSearching = false;
   final _searchController = TextEditingController();
+  final _searchFocusNode = FocusNode();
 
   static const List<String> _categories = ['op', 'gt', 'pt', 'qg', 'qo'];
 
   @override
   void dispose() {
     _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
+  }
+
+  void _openSearch() {
+    setState(() => _isSearching = true);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _searchFocusNode.requestFocus(),
+    );
+  }
+
+  void _closeSearch() {
+    _searchController.clear();
+    _searchFocusNode.unfocus();
+    setState(() {
+      _isSearching = false;
+      _searchQuery = '';
+    });
   }
 
   @override
@@ -72,9 +91,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
           return CustomScrollView(
             slivers: [
-              // ── 搜索栏 ──────────────────────────────────────
-              SliverToBoxAdapter(child: _buildSearchBar(context)),
-
               // ── 进度点阵墙（仅无筛选时显示）────────────────
               if (!isFiltering)
                 SliverToBoxAdapter(
@@ -147,12 +163,48 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   // ── AppBar ────────────────────────────────────────────────────
 
   AppBar _buildAppBar(BuildContext context, int dueCount) {
+    if (_isSearching) {
+      return AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: _closeSearch,
+        ),
+        title: TextField(
+          controller: _searchController,
+          focusNode: _searchFocusNode,
+          onChanged: (value) => setState(() => _searchQuery = value),
+          decoration: InputDecoration(
+            hintText: '搜索单词或中文释义...',
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            suffixIcon: _searchQuery.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(Icons.clear, size: 18),
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() => _searchQuery = '');
+                    },
+                  )
+                : null,
+          ),
+          style: Theme.of(context).textTheme.bodyLarge,
+          autofocus: true,
+        ),
+      );
+    }
+
     return AppBar(
       title: const Text('Basic English 850'),
       actions: [
+        IconButton(
+          icon: const Icon(Icons.search),
+          tooltip: '搜索',
+          onPressed: _openSearch,
+        ),
         if (dueCount > 0)
           Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsets.only(right: 12),
             child: Center(
               child: Container(
                 padding: const EdgeInsets.symmetric(
@@ -186,36 +238,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
       ],
-    );
-  }
-
-  // ── 搜索栏 ────────────────────────────────────────────────────
-
-  Widget _buildSearchBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      child: TextField(
-        controller: _searchController,
-        onChanged: (value) => setState(() => _searchQuery = value),
-        decoration: InputDecoration(
-          hintText: '搜索单词或中文释义...',
-          prefixIcon: const Icon(Icons.search, size: 20),
-          suffixIcon: _searchQuery.isNotEmpty
-              ? IconButton(
-                  icon: const Icon(Icons.clear, size: 18),
-                  onPressed: () {
-                    _searchController.clear();
-                    setState(() => _searchQuery = '');
-                  },
-                )
-              : null,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 10,
-          ),
-          isDense: true,
-        ),
-      ),
     );
   }
 
@@ -310,9 +332,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: InkWell(
-        onTap: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (_) => const GoldenWordsScreen())),
+        onTap: () => context.push(AppRoutes.goldenWords),
         borderRadius: BorderRadius.circular(8),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -458,13 +478,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _navigateToDetail(BuildContext context, Word word, List<Word> wordList) {
     final initialIndex = wordList.indexOf(word);
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => WordDetailScreen(
-          word: word,
-          wordList: wordList,
-          initialIndex: initialIndex < 0 ? 0 : initialIndex,
-        ),
+    context.push(
+      '${AppRoutes.wordDetail}/${word.w}',
+      extra: WordDetailExtra(
+        word: word,
+        wordList: wordList,
+        initialIndex: initialIndex < 0 ? 0 : initialIndex,
       ),
     );
   }
