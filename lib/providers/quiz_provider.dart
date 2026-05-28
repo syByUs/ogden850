@@ -2,13 +2,15 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../domain/survival_quiz_data.dart';
 import '../domain/word.dart';
 import 'progress_provider.dart';
 
-/// 测验题目方向
+/// 测验题目方向 / 题型
 enum QuizDirection {
   enToZh, // 看英文选中文
   zhToEn, // 看中文选英文
+  survival, // 生存降维题型
 }
 
 /// 测验配置
@@ -16,11 +18,14 @@ class QuizConfig {
   final List<Word> words;
   final int questionCount; // 10 / 20 / 50
   final QuizDirection direction;
+  // 生存降维题型时使用，传入预设题库（null 则使用默认题库）
+  final List<SurvivalQuizQuestion>? survivalQuestions;
 
   const QuizConfig({
     required this.words,
     required this.questionCount,
     required this.direction,
+    this.survivalQuestions,
   });
 
   @override
@@ -47,15 +52,21 @@ bool _listEquals<T>(List<T> a, List<T> b) {
 
 /// 测验题目
 class QuizQuestion {
-  final Word word; // 题目对应的单词
+  final Word? word; // 题目对应的单词（生存题型为 null）
   final List<String> options; // 4 个选项（已随机打乱）
   final int correctIndex; // 正确答案在 options 中的索引
+  final String? scenarioCn; // 生存题型的中文场景题干
+  final String? explanation; // 生存题型的答案解析
 
   const QuizQuestion({
-    required this.word,
+    this.word,
     required this.options,
     required this.correctIndex,
+    this.scenarioCn,
+    this.explanation,
   });
+
+  bool get isSurvival => scenarioCn != null;
 }
 
 /// 测验状态
@@ -147,6 +158,10 @@ class QuizNotifier extends FamilyNotifier<QuizState, QuizConfig> {
 
   /// 生成题目列表
   List<QuizQuestion> _generateQuestions(QuizConfig config) {
+    if (config.direction == QuizDirection.survival) {
+      return _generateSurvivalQuestions(config);
+    }
+
     final random = Random();
     final words = List<Word>.from(config.words)..shuffle(random);
 
@@ -156,6 +171,28 @@ class QuizNotifier extends FamilyNotifier<QuizState, QuizConfig> {
 
     return selectedWords.map((word) {
       return _buildQuestion(word, config.words, config.direction, random);
+    }).toList();
+  }
+
+  /// 生成生存降维题目列表
+  List<QuizQuestion> _generateSurvivalQuestions(QuizConfig config) {
+    final random = Random();
+    final bank = config.survivalQuestions ?? kSurvivalQuizBank;
+    final shuffled = List<SurvivalQuizQuestion>.from(bank)..shuffle(random);
+    final count = min(config.questionCount, shuffled.length);
+
+    return shuffled.take(count).map((sq) {
+      // 打乱选项顺序，同时追踪正确答案
+      final correctOption = sq.options[sq.correctIndex];
+      final shuffledOptions = List<String>.from(sq.options)..shuffle(random);
+      final newCorrectIndex = shuffledOptions.indexOf(correctOption);
+
+      return QuizQuestion(
+        options: shuffledOptions,
+        correctIndex: newCorrectIndex,
+        scenarioCn: sq.scenarioCn,
+        explanation: sq.explanation,
+      );
     }).toList();
   }
 
@@ -293,11 +330,16 @@ class QuizNotifier extends FamilyNotifier<QuizState, QuizConfig> {
     if (nextIndex >= state.questions.length) {
       // 最后一题，标记完成
       state = state.copyWith(isComplete: true);
-      // 更新学习进度
-      final wordStrings = state.questions.map((q) => q.word.w).toList();
-      await ref
-          .read(progressNotifierProvider.notifier)
-          .markStudied(wordStrings);
+      // 更新学习进度（仅普通题型有 word）
+      final wordStrings = state.questions
+          .where((q) => q.word != null)
+          .map((q) => q.word!.w)
+          .toList();
+      if (wordStrings.isNotEmpty) {
+        await ref
+            .read(progressNotifierProvider.notifier)
+            .markStudied(wordStrings);
+      }
     } else {
       state = state.copyWith(currentIndex: nextIndex);
     }

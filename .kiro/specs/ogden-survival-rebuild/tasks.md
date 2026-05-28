@@ -160,7 +160,7 @@
 
 - [-] 8. 模块三：Quiz 新增生存降维题型
 
-  - [-] 8.1 定义 SurvivalQuizQuestion 模型和预设题库
+  - [x] 8.1 定义 SurvivalQuizQuestion 模型和预设题库
     - 新建 `lib/domain/survival_quiz_data.dart`
     - 定义 `SurvivalQuizQuestion` 类（scenarioCn, options, correctIndex, explanation）
     - 内置至少 10 道预设题目，覆盖酒店、餐厅、交通、海关等场景
@@ -170,7 +170,7 @@
       - 正确答案：C，解析："do not want" 是最地道的 Ogden 降维表达
     - _需求：7.2, 7.3, 7.7_
 
-  - [ ] 8.2 扩展 QuizEngine 支持生存降维题型
+  - [x] 8.2 扩展 QuizEngine 支持生存降维题型
     - 修改 `lib/providers/quiz_provider.dart`
     - 在 `QuizDirection` 枚举中新增 `survival` 值
     - 在 `QuizConfig` 中新增 `survivalQuestions` 字段（可选，用于传入预设题库）
@@ -183,7 +183,7 @@
     - **Validates: Requirements 7.4, 7.8**
     - 在 `test/providers/quiz_provider_test.dart` 中编写
 
-  - [ ] 8.4 改造 QuizScreen，新增生存降维题型选项和答题反馈
+  - [x] 8.4 改造 QuizScreen，新增生存降维题型选项和答题反馈
     - 修改 `lib/presentation/screens/quiz_screen.dart`
     - 在配置页新增"生存降维"题型选项（与现有两种题型并列）
     - 新建 `lib/presentation/widgets/survival_quiz_question.dart`：
