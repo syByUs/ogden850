@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Assessment Complete</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-variant": "#e6e2d9",
+                        "surface-container-highest": "#e6e2d9",
+                        "inverse-primary": "#ccc5c2",
+                        "secondary-fixed": "#ffdbca",
+                        "background": "#fdf9f0",
+                        "on-secondary-container": "#682c00",
+                        "tertiary": "#000000",
+                        "secondary": "#9b4500",
+                        "error": "#ba1a1a",
+                        "surface-dim": "#dddad1",
+                        "on-tertiary": "#ffffff",
+                        "primary-fixed-dim": "#ccc5c2",
+                        "outline": "#7e7570",
+                        "primary-fixed": "#e9e1dd",
+                        "tertiary-fixed": "#a6f4b5",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-container": "#888380",
+                        "surface-tint": "#625d5b",
+                        "on-secondary-fixed-variant": "#763300",
+                        "surface-container-high": "#ece8df",
+                        "paper-cream": "#FAF6ED",
+                        "outline-variant": "#d0c4be",
+                        "on-background": "#1c1c16",
+                        "on-error": "#ffffff",
+                        "on-surface": "#1c1c16",
+                        "on-secondary-fixed": "#331200",
+                        "on-primary": "#ffffff",
+                        "harvest-gold": "#A16207",
+                        "on-tertiary-fixed-variant": "#005226",
+                        "on-surface-variant": "#4d4540",
+                        "tertiary-fixed-dim": "#8bd79b",
+                        "surface": "#fdf9f0",
+                        "primary": "#000000",
+                        "on-tertiary-fixed": "#00210b",
+                        "inverse-on-surface": "#f4f0e7",
+                        "on-primary-fixed": "#1e1b19",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed-variant": "#4a4643",
+                        "secondary-container": "#fd8a42",
+                        "on-secondary": "#ffffff",
+                        "surface-container-low": "#f7f3ea",
+                        "surface-container": "#f1eee5",
+                        "surface-bright": "#fdf9f0",
+                        "on-error-container": "#93000a",
+                        "spice-amber": "#B45309",
+                        "secondary-fixed-dim": "#ffb68e",
+                        "stone-black": "#1C1917",
+                        "on-tertiary-container": "#49935c",
+                        "forest-green": "#166534",
+                        "tertiary-container": "#00210b",
+                        "primary-container": "#1e1b19",
+                        "inverse-surface": "#31302b"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    spacing: {
+                        "unit": "8px",
+                        "gutter": "24px",
+                        "margin-mobile": "16px",
+                        "max-width": "1280px",
+                        "margin-desktop": "64px"
+                    },
+                    fontFamily: {
+                        "body-md": ["Inter", "sans-serif"],
+                        "caption": ["Inter", "sans-serif"],
+                        "body-lg": ["Inter", "sans-serif"],
+                        "label-caps": ["Inter", "sans-serif"],
+                        "display-lg-mobile": ["EB Garamond", "serif"],
+                        "headline-md": ["EB Garamond", "serif"],
+                        "display-lg": ["EB Garamond", "serif"],
+                        "headline-xl-mobile": ["EB Garamond", "serif"],
+                        "headline-xl": ["EB Garamond", "serif"]
+                    },
+                    fontSize: {
+                        "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                        "caption": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+                        "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
+                        "label-caps": ["12px", { lineHeight: "16px", letterSpacing: "0.1em", fontWeight: "600" }],
+                        "display-lg-mobile": ["40px", { lineHeight: "48px", letterSpacing: "-0.01em", fontWeight: "500" }],
+                        "headline-md": ["32px", { lineHeight: "40px", fontWeight: "500" }],
+                        "display-lg": ["64px", { lineHeight: "72px", letterSpacing: "-0.02em", fontWeight: "500" }],
+                        "headline-xl-mobile": ["32px", { lineHeight: "40px", fontWeight: "500" }],
+                        "headline-xl": ["48px", { lineHeight: "56px", fontWeight: "500" }]
+                    },
+                    keyframes: {
+                        'fade-in-up': {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    },
+                    animation: {
+                        'fade-in-up': 'fade-in-up 0.8s ease-out forwards',
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .progress-ring {
+            transition: stroke-dashoffset 2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-paper-cream text-stone-black antialiased overflow-x-hidden selection:bg-spice-amber selection:text-paper-cream">
+<main class="min-h-[884px] flex flex-col items-center justify-center px-margin-mobile py-12 md:px-margin-desktop relative">
+<!-- Subtle background texture overlay (optional, keeping it minimal) -->
+<div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,_transparent_0%,_rgba(28,25,23,0.02)_100%)]"></div>
+<div class="w-full max-w-[600px] flex flex-col items-center justify-center z-10 relative">
+<!-- Header -->
+<h1 class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-center mb-12 opacity-0 animate-fade-in-up" style="animation-delay: 0.2s;">
+                You're off to a great start!
+            </h1>
+<!-- Central Progress Ring -->
+<div class="relative w-72 h-72 md:w-80 md:h-80 mb-12 flex items-center justify-center opacity-0 animate-fade-in-up" style="animation-delay: 0.6s;">
+<svg class="absolute inset-0 w-full h-full transform -rotate-90 drop-shadow-sm" viewbox="0 0 100 100">
+<defs>
+<lineargradient id="gold-gradient" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#A16207"></stop> <!-- harvest-gold -->
+<stop offset="100%" stop-color="#B45309"></stop> <!-- spice-amber -->
+</lineargradient>
+<filter height="140%" id="glow" width="140%" x="-20%" y="-20%">
+<fegaussianblur result="blur" stddeviation="2"></fegaussianblur>
+<fecomposite in="SourceGraphic" in2="blur" operator="over"></fecomposite>
+</filter>
+</defs>
+<!-- Background Track -->
+<circle class="stroke-surface-variant" cx="50" cy="50" fill="none" r="46" stroke-width="1.5"></circle>
+<!-- Progress Track -->
+<circle class="progress-ring" cx="50" cy="50" fill="none" filter="url(#glow)" id="progress-circle" r="46" stroke="url(#gold-gradient)" stroke-dasharray="289" stroke-dashoffset="289" stroke-linecap="round" stroke-width="3"></circle>
+</svg>
+<!-- Inner Content -->
+<div class="flex flex-col items-center justify-center text-center space-y-3 z-10 absolute inset-0">
+<span class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-stone-black leading-none block mt-4" id="counter">
+                        0
+                    </span>
+<span class="font-label-caps text-label-caps text-on-surface-variant tracking-[0.2em] block uppercase">
+                        Words<br/>Mastered
+                    </span>
+</div>
+</div>
+<!-- Motivational Text -->
+<p class="font-body-lg text-body-lg text-on-surface-variant text-center max-w-[480px] mb-16 opacity-0 animate-fade-in-up" style="animation-delay: 1.2s;">
+                Based on your assessment, you already know about <span class="text-stone-black font-medium">210</span> of the 850 core words. Your journey to survival English is <span class="text-stone-black font-medium">25%</span> complete!
+            </p>
+<!-- Action Button -->
+<div class="w-full opacity-0 animate-fade-in-up" style="animation-delay: 1.6s;">
+<button class="w-full md:w-auto md:min-w-[320px] mx-auto flex items-center justify-center gap-4 bg-stone-black text-paper-cream py-5 px-8 hover:bg-spice-amber transition-colors duration-400 ease-in-out font-label-caps text-label-caps tracking-[0.15em] uppercase group">
+<span>Enter Survival Arsenal</span>
+<span class="material-symbols-outlined transform group-hover:translate-x-1 transition-transform duration-300 text-[18px]">
+                        arrow_forward
+                    </span>
+</button>
+</div>
+</div>
+</main>
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Target values
+            const targetWords = 210;
+            const totalWords = 850;
+            const percentage = targetWords / totalWords;
+            
+            // Circle parameters
+            const circle = document.getElementById('progress-circle');
+            const radius = circle.r.baseVal.value;
+            const circumference = 2 * Math.PI * radius;
+            
+            // Initialize circle
+            circle.style.strokeDasharray = `${circumference} ${circumference}`;
+            circle.style.strokeDashoffset = circumference;
+            
+            // Calculate target offset
+            const offset = circumference - (percentage * circumference);
+            
+            // Counter element
+            const counterEl = document.getElementById('counter');
+            
+            // Animation timing
+            const duration = 2000; // 2 seconds
+            const startTime = performance.now();
+            const delay = 800; // Wait for initial fade-ins
+            
+            function animate(currentTime) {
+                const elapsed = currentTime - startTime - delay;
+                
+                if (elapsed > 0) {
+                    // Trigger SVG stroke animation via CSS once delay is passed
+                    circle.style.strokeDashoffset = offset;
+                    
+                    // Ease out expo for counter
+                    const progress = Math.min(elapsed / duration, 1);
+                    const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+                    
+                    const currentCount = Math.floor(easeProgress * targetWords);
+                    counterEl.textContent = currentCount;
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        counterEl.textContent = targetWords; // Ensure exact final value
+                    }
+                } else {
+                    requestAnimationFrame(animate);
+                }
+            }
+            
+            requestAnimationFrame(animate);
+        });
+    </script>
+</body></html>

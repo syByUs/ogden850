@@ -35,15 +35,15 @@ class CategoryFilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    // 获取分类颜色（"全部" 使用主题色）
+    // 获取分类颜色（"全部" 使用 onSurfaceVariant，避免 primary 黑色污染）
     final categoryColor = category != null
         ? (AppCategoryColors.foreground[category] ?? colorScheme.primary)
-        : colorScheme.primary;
+        : colorScheme.onSurfaceVariant;
 
     final categoryBgColor = category != null
         ? (AppCategoryColors.background[category] ??
               categoryColor.withValues(alpha: 0.1))
-        : colorScheme.primaryContainer;
+        : colorScheme.surfaceContainerHigh;
 
     // 选中状态的颜色
     final selectedBg = isSelected ? categoryBgColor : Colors.transparent;

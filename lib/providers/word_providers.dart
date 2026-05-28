@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/word_repository_impl.dart';
+import '../domain/golden_words_data_service.dart';
 import '../domain/word.dart';
 import '../domain/word_repository.dart';
 
@@ -13,10 +14,12 @@ final wordRepositoryProvider = Provider<WordRepository>((ref) {
 
 /// 全量词汇列表 Provider
 ///
-/// 从 [WordRepository] 异步加载全部 850 个词汇。
+/// 从 [WordRepository] 异步加载全部 850 个词汇，
+/// 并通过 [GoldenWordsDataService.enrich] 注入黄金18词的词块数据。
 final allWordsProvider = FutureProvider<List<Word>>((ref) async {
   final repository = ref.watch(wordRepositoryProvider);
-  return repository.getAllWords();
+  final words = await repository.getAllWords();
+  return GoldenWordsDataService.enrich(words);
 });
 
 /// 按筛选条件过滤的词汇列表 Provider

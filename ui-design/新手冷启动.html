@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Basic English - Assessment</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-variant": "#e6e2d9",
+                      "surface-container-highest": "#e6e2d9",
+                      "inverse-primary": "#ccc5c2",
+                      "secondary-fixed": "#ffdbca",
+                      "background": "#fdf9f0",
+                      "on-secondary-container": "#682c00",
+                      "tertiary": "#000000",
+                      "secondary": "#9b4500",
+                      "error": "#ba1a1a",
+                      "surface-dim": "#dddad1",
+                      "on-tertiary": "#ffffff",
+                      "primary-fixed-dim": "#ccc5c2",
+                      "outline": "#7e7570",
+                      "primary-fixed": "#e9e1dd",
+                      "tertiary-fixed": "#a6f4b5",
+                      "surface-container-lowest": "#ffffff",
+                      "on-primary-container": "#888380",
+                      "surface-tint": "#625d5b",
+                      "on-secondary-fixed-variant": "#763300",
+                      "surface-container-high": "#ece8df",
+                      "paper-cream": "#FAF6ED",
+                      "outline-variant": "#d0c4be",
+                      "on-background": "#1c1c16",
+                      "on-error": "#ffffff",
+                      "on-surface": "#1c1c16",
+                      "on-secondary-fixed": "#331200",
+                      "on-primary": "#ffffff",
+                      "harvest-gold": "#A16207",
+                      "on-tertiary-fixed-variant": "#005226",
+                      "on-surface-variant": "#4d4540",
+                      "tertiary-fixed-dim": "#8bd79b",
+                      "surface": "#fdf9f0",
+                      "primary": "#000000",
+                      "on-tertiary-fixed": "#00210b",
+                      "inverse-on-surface": "#f4f0e7",
+                      "on-primary-fixed": "#1e1b19",
+                      "error-container": "#ffdad6",
+                      "on-primary-fixed-variant": "#4a4643",
+                      "secondary-container": "#fd8a42",
+                      "on-secondary": "#ffffff",
+                      "surface-container-low": "#f7f3ea",
+                      "surface-container": "#f1eee5",
+                      "surface-bright": "#fdf9f0",
+                      "on-error-container": "#93000a",
+                      "spice-amber": "#B45309",
+                      "secondary-fixed-dim": "#ffb68e",
+                      "stone-black": "#1C1917",
+                      "on-tertiary-container": "#49935c",
+                      "forest-green": "#166534",
+                      "tertiary-container": "#00210b",
+                      "primary-container": "#1e1b19",
+                      "inverse-surface": "#31302b"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "unit": "8px",
+                      "gutter": "24px",
+                      "margin-mobile": "16px",
+                      "max-width": "1280px",
+                      "margin-desktop": "64px"
+              },
+              "fontFamily": {
+                      "body-md": ["Inter", "sans-serif"],
+                      "caption": ["Inter", "sans-serif"],
+                      "body-lg": ["Inter", "sans-serif"],
+                      "label-caps": ["Inter", "sans-serif"],
+                      "display-lg-mobile": ["EB Garamond", "serif"],
+                      "headline-md": ["EB Garamond", "serif"],
+                      "display-lg": ["EB Garamond", "serif"],
+                      "headline-xl-mobile": ["EB Garamond", "serif"],
+                      "headline-xl": ["EB Garamond", "serif"]
+              },
+              "fontSize": {
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "caption": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                      "display-lg-mobile": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.01em", "fontWeight": "500"}],
+                      "headline-md": ["32px", {"lineHeight": "40px", "fontWeight": "500"}],
+                      "display-lg": ["64px", {"lineHeight": "72px", "letterSpacing": "-0.02em", "fontWeight": "500"}],
+                      "headline-xl-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "500"}],
+                      "headline-xl": ["48px", {"lineHeight": "56px", "fontWeight": "500"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .card-shadow {
+            box-shadow: 0 4px 20px -2px rgba(28, 25, 23, 0.05), 0 0 3px rgba(28, 25, 23, 0.02);
+        }
+        
+        .swipe-card {
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
+            touch-action: pan-y pinch-zoom;
+        }
+
+        .swipe-hint-left, .swipe-hint-right {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .swipe-card.dragging .swipe-hint-left {
+            opacity: var(--hint-opacity-left, 0);
+        }
+
+        .swipe-card.dragging .swipe-hint-right {
+            opacity: var(--hint-opacity-right, 0);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-paper-cream text-stone-black min-h-screen flex flex-col font-body-md overflow-hidden selection:bg-surface-variant">
+<!-- TopAppBar -->
+<header class="w-full top-0 sticky border-b border-stone-black border-opacity-10 bg-paper-cream flex justify-between items-center px-margin-mobile h-16 z-40">
+<button aria-label="Close Assessment" class="text-stone-black hover:text-spice-amber transition-colors active:opacity-70 p-2 -ml-2">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+<h1 class="font-headline-md text-headline-md text-stone-black text-center absolute left-1/2 -translate-x-1/2">Basic English</h1>
+<div class="w-10"></div> <!-- Placeholder for balance -->
+</header>
+<!-- Main Content Area -->
+<main class="flex-grow flex flex-col items-center justify-between px-margin-mobile py-8 md:py-12 max-w-max-width mx-auto w-full relative h-[calc(100vh-64px)]">
+<!-- Progress Bar -->
+<div class="w-full max-w-md flex flex-col items-center gap-2 mt-4 md:mt-8 z-10">
+<div class="w-full h-1 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-stone-black w-[5%] transition-all duration-300 ease-out"></div>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">1 / 20 Words</span>
+</div>
+<!-- Card Stack Area -->
+<div class="relative w-full max-w-sm aspect-[3/4] my-auto flex items-center justify-center perspective-1000">
+<!-- Background Card (Next Word) -->
+<div class="absolute w-full h-full bg-surface-container-lowest rounded-xl card-shadow flex items-center justify-center p-8 scale-95 translate-y-4 opacity-80 z-0">
+<h2 class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-surface-variant text-center select-none">Dog</h2>
+</div>
+<!-- Foreground Card (Current Word) -->
+<div class="swipe-card absolute w-full h-full bg-surface-container-lowest rounded-xl card-shadow flex flex-col items-center justify-center p-8 z-10 cursor-grab active:cursor-grabbing border border-stone-black border-opacity-5" id="active-card">
+<!-- Swipe Hints (Hidden until dragged) -->
+<div class="swipe-hint-left absolute left-6 top-8 rotate-[-15deg] border-2 border-error text-error px-3 py-1 rounded-sm font-label-caps text-label-caps pointer-events-none uppercase">
+                    Unseen
+                </div>
+<div class="swipe-hint-right absolute right-6 top-8 rotate-[15deg] border-2 border-forest-green text-forest-green px-3 py-1 rounded-sm font-label-caps text-label-caps pointer-events-none uppercase">
+                    Known
+                </div>
+<h2 class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-stone-black text-center select-none pointer-events-none tracking-tight">Apple</h2>
+<!-- Optional Subtitle/Phonetic if needed in future, keeping it clean for now -->
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="w-full max-w-md flex justify-between items-center gap-4 mb-8 md:mb-12 z-10 px-4">
+<button aria-label="Mark as Unknown" class="flex-1 h-14 rounded-full border border-stone-black border-opacity-20 flex items-center justify-center gap-2 text-stone-black hover:bg-surface-variant hover:border-surface-variant transition-all active:scale-95 bg-surface-container-lowest card-shadow" id="btn-unknown">
+<span class="material-symbols-outlined text-error" data-icon="close">close</span>
+<span class="font-label-caps text-label-caps uppercase">Unseen</span>
+</button>
+<button aria-label="Mark as Known" class="flex-1 h-14 rounded-full bg-stone-black text-paper-cream flex items-center justify-center gap-2 hover:bg-spice-amber transition-all active:scale-95 card-shadow" id="btn-known">
+<span class="material-symbols-outlined text-paper-cream" data-icon="check">check</span>
+<span class="font-label-caps text-label-caps uppercase text-paper-cream">Known</span>
+</button>
+</div>
+</main>
+<script>
+        // Simple drag logic for demonstration
+        const card = document.getElementById('active-card');
+        const btnUnknown = document.getElementById('btn-unknown');
+        const btnKnown = document.getElementById('btn-known');
+        
+        let isDragging = false;
+        let startX = 0;
+        let currentX = 0;
+
+        const handleDragStart = (e) => {
+            isDragging = true;
+            startX = e.type.includes('mouse') ? e.pageX : e.touches[0].pageX;
+            card.classList.add('dragging');
+            card.style.transition = 'none';
+        };
+
+        const handleDragMove = (e) => {
+            if (!isDragging) return;
+            const x = e.type.includes('mouse') ? e.pageX : e.touches[0].pageX;
+            currentX = x - startX;
+            const rotate = currentX * 0.05;
+            card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+            
+            // Calculate opacity for hints
+            const opacity = Math.min(Math.abs(currentX) / 100, 1);
+            if (currentX > 0) {
+                card.style.setProperty('--hint-opacity-right', opacity);
+                card.style.setProperty('--hint-opacity-left', 0);
+            } else {
+                card.style.setProperty('--hint-opacity-left', opacity);
+                card.style.setProperty('--hint-opacity-right', 0);
+            }
+        };
+
+        const handleDragEnd = () => {
+            if (!isDragging) return;
+            isDragging = false;
+            card.classList.remove('dragging');
+            card.style.transition = 'transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease';
+            
+            card.style.setProperty('--hint-opacity-right', 0);
+            card.style.setProperty('--hint-opacity-left', 0);
+
+            if (Math.abs(currentX) > 100) {
+                // Swipe out
+                const direction = currentX > 0 ? 1 : -1;
+                card.style.transform = `translateX(${direction * 500}px) rotate(${direction * 30}deg)`;
+                card.style.opacity = '0';
+                
+                // Reset after animation (mocking next card)
+                setTimeout(() => {
+                    card.style.transition = 'none';
+                    card.style.transform = 'translateX(0) rotate(0)';
+                    card.style.opacity = '1';
+                    // Here you would update the text to the next word
+                }, 400);
+            } else {
+                // Snap back
+                card.style.transform = 'translateX(0) rotate(0)';
+            }
+            currentX = 0;
+        };
+
+        // Button actions simulate swipe
+        const simulateSwipe = (direction) => {
+            card.style.transition = 'transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease';
+            card.style.transform = `translateX(${direction * 500}px) rotate(${direction * 30}deg)`;
+            card.style.opacity = '0';
+            
+            setTimeout(() => {
+                card.style.transition = 'none';
+                card.style.transform = 'translateX(0) rotate(0)';
+                card.style.opacity = '1';
+            }, 400);
+        };
+
+        btnUnknown.addEventListener('click', () => simulateSwipe(-1));
+        btnKnown.addEventListener('click', () => simulateSwipe(1));
+
+        card.addEventListener('mousedown', handleDragStart);
+        window.addEventListener('mousemove', handleDragMove);
+        window.addEventListener('mouseup', handleDragEnd);
+
+        card.addEventListener('touchstart', handleDragStart, {passive: true});
+        window.addEventListener('touchmove', handleDragMove, {passive: true});
+        window.addEventListener('touchend', handleDragEnd);
+    </script>
+</body></html>
